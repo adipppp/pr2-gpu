@@ -1,0 +1,25 @@
+kind: Pod
+apiVersion: v1
+metadata:
+  name: user03-gpu02-cuda10
+spec:
+  volumes:
+    - name: nfs-volume
+      nfs:
+        server: 152.118.31.24
+        path: /mnt/sharedfolder/user03
+
+  containers:
+    - name: app
+      image: nvcr.io/nvidia/nvhpc:22.3-devel-cuda_multi-ubuntu20.04
+
+      volumeMounts:
+        - name: nfs-volume
+          mountPath: /var/nfs
+
+      command: ["/bin/sh"]
+      args: ["-c", "while true; do date >> /var/nfs/date-user03.txt; sleep 5; done"]
+  nodeSelector:
+      gputype: gpu-02
+  imagePullSecrets:
+      - name: nvcr.dgxkey

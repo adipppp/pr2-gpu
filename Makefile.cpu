@@ -1,0 +1,26 @@
+.PHONY: all clean seq mpi run
+
+CC = gcc
+MPICC = mpicc
+
+CFLAGS = -O3 -lm
+MPICFLAGS = -O3 -lm
+
+all: seq mpi
+
+seq: matrix_mul_seq
+matrix_mul_seq: matrix_mul_seq.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+mpi: matrix_mul_mpi
+matrix_mul_mpi: matrix_mul_mpi.c
+	$(MPICC) $(MPICFLAGS) -o $@ $<
+
+clean:
+	rm -f matrix_mul_seq matrix_mul_mpi
+
+run-seq:
+	./matrix_mul_seq 512
+
+run-mpi:
+	mpirun -np 8 ./matrix_mul_mpi 512

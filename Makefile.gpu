@@ -1,0 +1,30 @@
+.PHONY: all clean cuda cuda_shared cublas run
+
+NVCC = nvcc
+NVCCFLAGS = -O3 -allow-unsupported-compiler -Xcompiler -fopenmp
+
+all: cuda cuda_shared cublas
+
+cuda: matrix_mul_cuda
+matrix_mul_cuda: matrix_mul_cuda.cu
+	$(NVCC) $(NVCCFLAGS) -o $@ $<
+
+cuda_shared: matrix_mul_cuda_shared
+matrix_mul_cuda_shared: matrix_mul_cuda_shared.cu
+	$(NVCC) $(NVCCFLAGS) -o $@ $<
+
+cublas: matrix_mul_cublas
+matrix_mul_cublas: matrix_mul_cublas.cu
+	$(NVCC) $(NVCCFLAGS) -o $@ $< -lcublas
+
+clean:
+	rm -f matrix_mul_cuda matrix_mul_cuda_shared matrix_mul_cublas
+
+run-cuda:
+	./matrix_mul_cuda 512 16 1
+
+run-cuda-shared:
+	./matrix_mul_cuda_shared 512 16
+
+run-cublas:
+	./matrix_mul_cublas 512
